@@ -1,0 +1,193 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Complex {
+  id              BigInt         @id @default(autoincrement())
+  name            String
+  city            String
+  zip             String
+  street          String
+  country         String
+  logo            String
+  primary_color   String         @db.VarChar(7)
+  secondary_color String         @db.VarChar(7)
+  background      String         @db.VarChar(7)
+  last_login      DateTime?      @db.Timestamp(6)
+  created_on      DateTime       @default(now()) @db.Timestamp(6)
+  buildings       Building[]
+  announcements   Announcement[]
+  amenities       Amenity[]
+
+  @@map("complex")
+}
+
+model Building {
+  id               BigInt   @id @default(autoincrement())
+  complex_id       BigInt?
+  building_address String
+  building_number  String?
+  created_on       DateTime @default(now()) @db.Timestamp(6)
+  complex          Complex? @relation(fields: [complex_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_building_complex")
+  units            Unit[]
+
+  @@map("building")
+}
+
+model Unit {
+  id         BigInt   @id @default(autoincrement())
+  building_id BigInt?
+  unit_code  String
+  created_on DateTime @default(now()) @db.Timestamp(6)
+  building   Building? @relation(fields: [building_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_unit_building")
+  users      User[]
+
+  @@map("unit")
+}
+
+model User {
+  id                 BigInt          @id @default(autoincrement())
+  unit_id            BigInt?
+  email              String          @unique
+  firstname          String
+  lastname           String
+  picture            String?         @unique
+  device_id          String?         @db.Uuid
+  phone              String
+  visitor_date       DateTime?       @db.Timestamp(6)
+  request_date       DateTime?       @db.Timestamp(6)
+  announcement_date  DateTime?       @db.Timestamp(6)
+  advertisement_date DateTime?       @db.Timestamp(6)
+  renting_date       DateTime?       @db.Timestamp(6)
+  event_date         DateTime?       @db.Timestamp(6)
+  document_date      DateTime?       @db.Timestamp(6)
+  ws_connection_id   String?
+  created_on         DateTime        @default(now()) @db.Timestamp(6)
+  unit               Unit?           @relation(fields: [unit_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_user_unit")
+  visitors           Visitor[]
+  requests           Request[]
+  advertisements     Advertisement[]
+
+  @@map("user")
+}
+
+model Visitor {
+  id         BigInt   @id @default(autoincrement())
+  user_id    BigInt?
+  car_plate  String
+  firstname  String
+  lastname   String
+  status     String
+  start_date DateTime @default(now()) @db.Timestamp(6)
+  end_date   DateTime @default(now()) @db.Timestamp(6)
+  created_on DateTime @default(now()) @db.Timestamp(6)
+  user       User?    @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_visitor_user")
+
+  @@map("visitor")
+}
+
+model Type {
+  id            BigInt         @id @default(autoincrement())
+  entity_type   String
+  entity_id     BigInt
+  name          String
+  created_on    DateTime       @default(now()) @db.Timestamp(6)
+  requests      Request[]
+  announcements Announcement[]
+
+  @@map("type")
+}
+
+model Request {
+  id         BigInt   @id @default(autoincrement())
+  user_id    BigInt?
+  type_id    BigInt
+  status     String
+  content    String
+  pictures   Json?
+  documents  Json?
+  followup   Json?
+  created_on DateTime @default(now()) @db.Timestamp(6)
+  user       User?    @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_request_user")
+  type       Type     @relation(fields: [type_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_request_type")
+
+  @@map("request")
+}
+
+model Announcement {
+  id         BigInt   @id @default(autoincrement())
+  complex_id BigInt?
+  type       String
+  type_id    BigInt
+  content    String
+  picture    String
+  created_on DateTime @default(now()) @db.Timestamp(6)
+  complex    Complex? @relation(fields: [complex_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_announcement_complex")
+  request_type Type     @relation(fields: [type_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_request_type")
+
+  @@map("announcement")
+}
+
+model Advertisement {
+  id          BigInt   @id @default(autoincrement())
+  user_id     BigInt?
+  content     String
+  pictures    Json?
+  entity_type String
+  entity_id   BigInt
+  created_on  DateTime @default(now()) @db.Timestamp(6)
+  user        User?    @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_advertisement_user")
+
+  @@map("advertisement")
+}
+
+model Amenity {
+  id         BigInt               @id @default(autoincrement())
+  complex_id BigInt
+  name       String
+  rentable   Boolean?             @default(false)
+  price      BigInt               @default(0)
+  period     Unsupported("interval") @default(dbgenerated("'1 hour'"))
+  created_on DateTime             @default(now()) @db.Timestamp(6)
+  complex    Complex              @relation(fields: [complex_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_amenity_complex")
+  rentings   Renting[]
+
+  @@map("amenity")
+}
+
+model Renting {
+  id         BigInt   @id @default(autoincrement())
+  amenity_id BigInt?
+  price      BigInt   @default(0)
+  start_date DateTime @default(now()) @db.Timestamp(6)
+  end_date   DateTime @default(now()) @db.Timestamp(6)
+  created_on DateTime @default(now()) @db.Timestamp(6)
+  amenity    Amenity? @relation(fields: [amenity_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_renting_amenity")
+  events     Event[]
+
+  @@map("renting")
+}
+
+model Event {
+  id           BigInt   @id @default(autoincrement())
+  renting_id   BigInt?
+  total_price  BigInt   @default(0)
+  ticket_price BigInt   @default(0)
+  ticket_count BigInt   @default(0)
+  start_date   DateTime @default(now()) @db.Timestamp(6)
+  end_date     DateTime @default(now()) @db.Timestamp(6)
+  entity_type  String?
+  entity_id    BigInt?
+  created_on   DateTime @default(now()) @db.Timestamp(6)
+  renting      Renting? @relation(fields: [renting_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_renting_event")
+
+  @@map("event")
+}

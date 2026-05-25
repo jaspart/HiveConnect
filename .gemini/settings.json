@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "gcp": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-google-cloud"
+      ]
+    }
+  }
+}

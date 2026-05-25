@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">HiveConnect</string>
+    <string name="title_activity_main">HiveConnect</string>
+    <string name="package_name">com.hiveconnect.app</string>
+    <string name="custom_url_scheme">com.hiveconnect.app</string>
+</resources>
